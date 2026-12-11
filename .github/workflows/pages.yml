@@ -1,0 +1,43 @@
+name: Publish Reuse Atlas
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Verify and unpack the dashboard
+        shell: bash
+        run: |
+          curl --fail --location --silent --show-error --retry 4 'https://github.com/soroushahadi1377/reuse-atlas/releases/download/dashboard-v1/site.tar' --output "$RUNNER_TEMP/reuse-atlas.tar"
+          printf '%s  %s\n' 394e169f688638df577d4ee3e15e326db74cd9748280f309f759a67809a2ce4d "$RUNNER_TEMP/reuse-atlas.tar" | sha256sum --check
+          mkdir site
+          tar -xf "$RUNNER_TEMP/reuse-atlas.tar" -C site
+          test -s site/index.html
+          test -s site/results/manifest.json
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment
