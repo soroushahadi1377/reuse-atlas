@@ -34,6 +34,10 @@ jobs:
           printf '%s  %s\n' 394e169f688638df577d4ee3e15e326db74cd9748280f309f759a67809a2ce4d "$RUNNER_TEMP/reuse-atlas.tar" | sha256sum --check
           mkdir site
           tar -xf "$RUNNER_TEMP/reuse-atlas.tar" -C site
+          curl --fail --location --silent --show-error --retry 4 'https://github.com/soroushahadi1377/reuse-atlas/releases/download/dashboard-v2/hardware.tar' --output "$RUNNER_TEMP/hardware.tar"
+          printf '%s  %s\n' 68f5b481e9f7a05c65103545e171bdf672bfba698a94ed4cf7de00e8a4a2f280 "$RUNNER_TEMP/hardware.tar" | sha256sum --check
+          tar -xf "$RUNNER_TEMP/hardware.tar" -C site
+          test -s site/hardware/grid.json.gz
           test -s site/index.html
           test -s site/results/manifest.json
       - uses: actions/upload-pages-artifact@v4
